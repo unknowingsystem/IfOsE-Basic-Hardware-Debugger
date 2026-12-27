@@ -5,7 +5,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>IfOsE</string>
 	<key>CFBundleExecutable</key>
-	<string>IfOsE</string>
+	<string>IfOsE-launch</string>
 	<key>CFBundleIconFile</key>
 	<string>ifose.icns</string>
 	<key>CFBundleIdentifier</key>
@@ -19,6 +19,8 @@
 	<key>CFBundleShortVersionString</key>
 	<string>0.0.0</string>
 	<key>LSBackgroundOnly</key>
-	<true/>
+	<false/>
+	<key>LSUIElement</key>
+	<false/>
 </dict>
 </plist>

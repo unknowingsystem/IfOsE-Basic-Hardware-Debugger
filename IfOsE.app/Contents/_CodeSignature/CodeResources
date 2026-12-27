@@ -6,7 +6,7 @@
 	<dict>
 		<key>Resources/base_library.zip</key>
 		<data>
-		7xzK7w9JZOHa5/eN3z8qPA1Qa28=
+		55ZTK1ZVvAkAA/P1IEhLtD+OUJo=
 		</data>
 		<key>Resources/ifose.icns</key>
 		<data>
@@ -29,11 +29,20 @@
 			<key>requirement</key>
 			<string>cdhash H"b3058de9399f1a34670c2b920d1896735578968e"</string>
 		</dict>
+		<key>MacOS/IfOsE</key>
+		<dict>
+			<key>cdhash</key>
+			<data>
+			khkRMIKiHMfyi2ZSnvhSDwtXCtI=
+			</data>
+			<key>requirement</key>
+			<string>cdhash H"9219113082a21cc7f28b66529ef8520f0b570ad2"</string>
+		</dict>
 		<key>Resources/base_library.zip</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			H29DvbRgQq3ozBRbBTMX1meLIgpm6b3ZK9evCi2YWlI=
+			GT4cy0ZtZJjEPPzwzV8rrryvbto0ijeSqxY5A2oDMsM=
 			</data>
 		</dict>
 		<key>Resources/ifose.icns</key>

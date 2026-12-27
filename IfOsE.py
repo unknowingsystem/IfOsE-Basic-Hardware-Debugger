@@ -1,77 +1,47 @@
 import os
-import sys
 import platform as pl
-import subprocess
-from datetime import datetime
 
 LOG_FILE_NAME = "ifose_log.IfOsELOG"
 
 
-def app_dir():
-	if getattr(sys, "frozen", False):
-		return os.path.dirname(os.path.abspath(sys.executable))
-	return os.path.dirname(os.path.abspath(__file__))
+def log_yaz(metin):
+	if isletim_sistemi == "Windows":
+		os.system("echo " + metin + ">> " + LOG_FILE_NAME)
+	else:
+		os.system('echo "' + metin + '" >> ' + LOG_FILE_NAME)
 
 
-def log_path():
-	return os.path.join(app_dir(), LOG_FILE_NAME)
-
-
-def append_log(text):
-	try:
-		with open(log_path(), "a", encoding="utf-8", errors="replace") as log_file:
-			log_file.write(text)
-			if text and not text.endswith("\n"):
-				log_file.write("\n")
-	except OSError as error:
-		print("Could not write log file:", error)
-
-
-def run_logged(command, title):
-	append_log("\n--- " + title + " ---\n")
-	output_lines = []
-	try:
-		process = subprocess.Popen(
-			command,
-			shell=True,
-			stdout=subprocess.PIPE,
-			stderr=subprocess.STDOUT,
-			text=True,
-			errors="replace",
-			bufsize=1,
-		)
-		if process.stdout is not None:
-			for line in process.stdout:
-				print(line, end="")
-				output_lines.append(line)
-		exit_code = process.wait()
-	except OSError as error:
-		message = "Could not run debug command: " + str(error)
-		print(message)
-		output_lines.append(message + "\n")
-		exit_code = 1
-	append_log("".join(output_lines))
-	append_log("[exit code: " + str(exit_code) + "]\n")
-	return exit_code
+def debug_calistir(komut):
+	if isletim_sistemi == "Windows":
+		os.system("(" + komut + ") > ifose_cmd_out.txt 2>&1 & type ifose_cmd_out.txt & type ifose_cmd_out.txt >> " + LOG_FILE_NAME + " & del ifose_cmd_out.txt")
+	else:
+		os.system("{ " + komut + "; } 2>&1 | tee -a " + LOG_FILE_NAME)
 
 
 print("Welcome to IfOsE debug! Choose an option:\nNo 1: Microphone\nNo 2: Speaker\nNo 3: Camera\nNo 4: Stereo Mix\nNo 5: All\nNo 0: Exit")
 isletim_sistemi = pl.system()
-append_log("\n========================================\n")
-append_log("IfOsE session\n")
-append_log("Time: " + datetime.now().strftime("%Y-%m-%d %H:%M:%S") + "\n")
-append_log("OS: " + isletim_sistemi + "\n")
-append_log("Log file: " + log_path() + "\n")
-append_log("========================================\n")
+if isletim_sistemi == "Windows":
+	os.system("echo ========================================>> " + LOG_FILE_NAME)
+	os.system("echo IfOsE session>> " + LOG_FILE_NAME)
+	os.system("echo Time: %DATE% %TIME%>> " + LOG_FILE_NAME)
+	os.system("echo OS: Windows>> " + LOG_FILE_NAME)
+	os.system("echo ========================================>> " + LOG_FILE_NAME)
+else:
+	os.system('echo "========================================" >> ' + LOG_FILE_NAME)
+	os.system('echo "IfOsE session" >> ' + LOG_FILE_NAME)
+	os.system('echo -n "Time: " >> ' + LOG_FILE_NAME + ' ; date >> ' + LOG_FILE_NAME)
+	os.system('echo "OS: ' + isletim_sistemi + '" >> ' + LOG_FILE_NAME)
+	os.system('echo "========================================" >> ' + LOG_FILE_NAME)
 while True:
 	inp = input("Enter a number: ")
-	append_log("Selected option: " + inp + "\n")
+	guvenli_inp = "".join(ch for ch in inp if ch.isalnum() or ch in " -_")
+	log_yaz("Selected option: " + guvenli_inp)
 	if inp == "1" or inp == "5":
 		print("Starting microphone debug...")
-		append_log("Starting microphone debug...\n")
+		log_yaz("Starting microphone debug...")
 		#break
 		if isletim_sistemi == "Windows":
-			run_logged(
+			debug_calistir(
 	'echo === 1. MICROPHONE SCAN === '
 	'& (powershell -Command "Get-PnpDevice -Class AudioEndpoint | Where-Object {$_.FriendlyName -match \'Mic|Mikrofon|Input\'} | Format-Table Status, FriendlyName -AutoSize" '
 	'|| powershell -Command "Get-PnpDevice -Class AudioEndpoint | Format-Table Status, FriendlyName -AutoSize" '
@@ -80,11 +50,10 @@ while True:
 	'& echo === 2. RESTARTING AUDIO SERVICE (ADMIN) === '
 	'& (powershell -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList \'-Command Restart-Service Audiosrv -Force\'" '
 	'|| (echo Permission denied, opening microphone permissions... & start ms-settings:privacy-microphone) '
-	'|| control mmsys.cpl,,1)',
-				"Microphone debug (Windows)",
+	'|| control mmsys.cpl,,1)'
 	)
 		elif isletim_sistemi == "Linux":
-			run_logged(
+			debug_calistir(
 		'echo "=== 1. MICROPHONE SCAN ===" ; '
 		'(arecord -l || pactl list short sources || wpctl status || echo "No microphone found") ; '
 		'echo "=== 2. RESTARTING AUDIO SERVICE ===" ; '
@@ -92,29 +61,27 @@ while True:
 		'|| (pulseaudio -k; pulseaudio --start) '
 		'|| echo "Could not restart audio service") ; '
 		'echo "=== 3. MICROPHONE VOLUME/MUTE STATUS ===" ; '
-		'(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ || pactl get-source-mute @DEFAULT_SOURCE@ || echo "Could not read volume level")',
-				"Microphone debug (Linux)",
+		'(wpctl get-volume @DEFAULT_AUDIO_SOURCE@ || pactl get-source-mute @DEFAULT_SOURCE@ || echo "Could not read volume level")'
 	)
 		elif isletim_sistemi == "Darwin":
-			run_logged(
+			debug_calistir(
 		'echo "=== 1. MICROPHONE SCAN ===" ; '
 		'(system_profiler SPAudioDataType || echo "Could not list audio devices") ; '
 		'echo "=== 2. RESTARTING AUDIO SERVICE ===" ; '
 		'(sudo killall coreaudiod '
 		'|| open "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone" '
-		'|| open "x-apple.systempreferences:com.apple.Sound-Settings.extension")',
-				"Microphone debug (Darwin)",
+		'|| open "x-apple.systempreferences:com.apple.Sound-Settings.extension")'
 	)
 		else:
 			print("Unsupported operating system.")
-			append_log("Unsupported operating system.\n")
+			log_yaz("Unsupported operating system.")
 			os.system("pause")
 	if inp == "2" or inp == "5":
 		print("Starting speaker debug...")
-		append_log("Starting speaker debug...\n")
+		log_yaz("Starting speaker debug...")
 		#break
 		if isletim_sistemi == "Windows":
-			run_logged(
+			debug_calistir(
 	'echo === 1. SPEAKER SCAN === '
 	'& (powershell -Command "Get-PnpDevice -Class AudioEndpoint | Where-Object {$_.FriendlyName -match \'Speaker|Hoparlor|Headphone|Kulaklik|Output\'} | Format-Table Status, FriendlyName -AutoSize" '
 	'|| powershell -Command "Get-PnpDevice -Class AudioEndpoint | Format-Table Status, FriendlyName -AutoSize") '
@@ -124,38 +91,35 @@ while True:
 	'& (sc query Audiosrv | find "RUNNING" '
 	'|| powershell -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList \'-Command Restart-Service Audiosrv -Force\'" '
 	'|| start ms-settings:sound '
-	'|| control mmsys.cpl,,0)',
-				"Speaker debug (Windows)",
+	'|| control mmsys.cpl,,0)'
 	)
 		elif isletim_sistemi == "Linux":
-			run_logged(
+			debug_calistir(
 	'echo "=== 1. SPEAKER SCAN ===" ; '
 	'(aplay -l || pactl list short sinks || wpctl status || echo "No speaker found") ; '
 	'echo "=== 2. VOLUME / MUTE STATUS ===" ; '
 	'(wpctl get-volume @DEFAULT_AUDIO_SINK@ || pactl get-sink-mute @DEFAULT_SINK@ || echo "Could not read volume") ; '
 	'echo "=== 3. PLAYING TEST SOUND ===" ; '
-	'(speaker-test -t sine -f 600 -l 1 || paplay /usr/share/sounds/freedesktop/stereo/complete.oga || echo "Could not play test sound")',
-				"Speaker debug (Linux)",
-	)
+	'(speaker-test -t sine -f 600 -l 1 || paplay /usr/share/sounds/freedesktop/stereo/complete.oga || echo "Could not play test sound")'
+)
 		elif isletim_sistemi == "Darwin":
-			run_logged(
+			debug_calistir(
 	'echo "=== 1. SPEAKER SCAN ===" ; '
 	'(system_profiler SPAudioDataType || echo "Could not list devices") ; '
 	'echo "=== 2. PLAYING TEST SOUND ===" ; '
-	'(afplay /System/Library/Sounds/Ping.aiff || say "Test" || echo "Could not play test sound")',
-				"Speaker debug (Darwin)",
-	)
+	'(afplay /System/Library/Sounds/Ping.aiff || say "Test" || echo "Could not play test sound")'
+)
 		else:
 			print("Unsupported operating system.")
-			append_log("Unsupported operating system.\n")
+			log_yaz("Unsupported operating system.")
 			os.system("pause")
 	
 	if inp == "3" or inp == "5":
 		print("Starting camera debug...")
-		append_log("Starting camera debug...\n")
+		log_yaz("Starting camera debug...")
 		#break
 		if isletim_sistemi == "Windows":
-			run_logged(
+			debug_calistir(
 	'echo === 1. CAMERA SCAN === '
 	'& (powershell -Command "Get-PnpDevice -Class Camera, Image | Format-Table Status, FriendlyName -AutoSize" '
 	'|| wmic path Win32_PnPEntity where "Caption like \'%Camera%\' or Caption like \'%Webcam%\'" get Caption,Status '
@@ -164,51 +128,48 @@ while True:
 	'& (powershell -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList \'-Command Restart-Service FrameServer -Force\'" '
 	'|| (echo Permission denied, opening camera settings... & start ms-settings:privacy-webcam)) '
 	'& echo === 3. OPENING CAMERA TEST APP === '
-	'& (start microsoft.windows.camera: || start ms-settings:privacy-webcam)',
-				"Camera debug (Windows)",
-	)
+	'& (start microsoft.windows.camera: || start ms-settings:privacy-webcam)'
+)
 		elif isletim_sistemi == "Linux":
-			run_logged(
+			debug_calistir(
 	'echo "=== 1. CAMERA SCAN ===" ; '
 	'(v4l2-ctl --list-devices || ls -l /dev/video* || lsusb | grep -iE "cam|video|webcam" || echo "No camera found") ; '
 	'echo "=== 2. DRIVER (uvcvideo) CHECK ===" ; '
 	'(lsmod | grep uvcvideo || echo "uvcvideo driver is not loaded") ; '
 	'echo "=== 3. CHECKING IF ANOTHER PROGRAM IS USING THE CAMERA ===" ; '
-	'(fuser -v /dev/video0 2>&1 || echo "No other program is using the camera")',
-				"Camera debug (Linux)",
-	)
+	'(fuser -v /dev/video0 2>&1 || echo "No other program is using the camera")'
+)
 		elif isletim_sistemi == "Darwin":
-			run_logged(
+			debug_calistir(
 	'echo "=== 1. CAMERA SCAN ===" ; '
 	'(system_profiler SPCameraDataType || echo "No camera found") ; '
 	'echo "=== 2. CAMERA SERVICE / PERMISSIONS ===" ; '
 	'(sudo killall VDCAssistant AppleCameraAssistant '
-	'|| open "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera")',
-				"Camera debug (Darwin)",
-	)
+	'|| open "x-apple.systempreferences:com.apple.preference.security?Privacy_Camera")'
+)
 		else:
 			print("Unsupported operating system.")
-			append_log("Unsupported operating system.\n")
+			log_yaz("Unsupported operating system.")
 			os.system("pause")
 	if inp == "4" or inp == "5":
 		print("Starting Stereo Mix debug...")
-		append_log("Starting Stereo Mix debug...\n")
+		log_yaz("Starting Stereo Mix debug...")
 		#break
 		if isletim_sistemi == "Windows":
-			run_logged("""echo === STEREO MIX DEBUG === & powershell -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList '-Command Get-PnpDevice -Class AudioEndpoint | Where-Object FriendlyName -match Stereo | Enable-PnpDevice -Confirm:$false; Restart-Service Audiosrv -Force'" || control mmsys.cpl,,1 || start ms-settings:sound""", "Stereo Mix debug (Windows)")
+			debug_calistir("""echo === STEREO MIX DEBUG === & powershell -Command "Start-Process powershell -Verb RunAs -Wait -ArgumentList '-Command Get-PnpDevice -Class AudioEndpoint | Where-Object FriendlyName -match Stereo | Enable-PnpDevice -Confirm:$false; Restart-Service Audiosrv -Force'" || control mmsys.cpl,,1 || start ms-settings:sound""")
 		elif isletim_sistemi == "Linux":
-			run_logged("(wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0 || pactl set-source-mute @DEFAULT_SOURCE@ 0) && (systemctl --user restart pipewire pipewire-pulse wireplumber || (pulseaudio -k; pulseaudio --start)) || echo \"Automatic repair failed\"", "Stereo Mix debug (Linux)")
+			debug_calistir("(wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0 || pactl set-source-mute @DEFAULT_SOURCE@ 0) && (systemctl --user restart pipewire pipewire-pulse wireplumber || (pulseaudio -k; pulseaudio --start)) || echo \"Automatic repair failed\"")
 			#os.system("echo === STEREO MIX DEBUG === ; systemctl --sr.Microphone.list_microphone_names()user restart pipewire pipewire-pulse wireplumber && (wpctl set-mute @DEFAULT_AUDIO_SOURCE@ 0 || pactl set-source-mute @DEFAULT_SOURCE@ 0) || echo "Automatic repair failed"")
 		elif isletim_sistemi == "Darwin":
-			run_logged("echo === STEREO MIX DEBUG === ; sudo killall coreaudiod || open \"x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone\" || open \"x-apple.systempreferences:com.apple.Sound-Settings.extension\"", "Stereo Mix debug (Darwin)")
+			debug_calistir("echo === STEREO MIX DEBUG === ; sudo killall coreaudiod || open \"x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone\" || open \"x-apple.systempreferences:com.apple.Sound-Settings.extension\"")
 	elif inp not in ["1", "2", "3", "4", "5", "0"]:
 		print("Invalid option!")
-		append_log("Invalid option!\n")
+		log_yaz("Invalid option!")
 		os.system("pause")
 		
 
 	if inp == "0":
 		print("Exiting...")
-		append_log("Exiting...\n")
+		log_yaz("Exiting...")
 		os._exit(0)
 	

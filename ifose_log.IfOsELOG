@@ -1,70 +1,76 @@
-
 ========================================
 IfOsE session
-Time: 2026-12-27 13:39:29
+Time: Sun Dec 27 03:07:36 PM UTC 2026
 OS: Linux
-Log file: /workspace/ifose_log.IfOsELOG
 ========================================
 Selected option: 1
 Starting microphone debug...
-
---- Microphone debug (Linux) ---
 === 1. MICROPHONE SCAN ===
-/bin/sh: 1: arecord: not found
-/bin/sh: 1: pactl: not found
-/bin/sh: 1: wpctl: not found
+sh: 1: arecord: not found
+sh: 1: pactl: not found
+sh: 1: wpctl: not found
 No microphone found
 === 2. RESTARTING AUDIO SERVICE ===
 Failed to connect to bus: No medium found
-/bin/sh: 1: pulseaudio: not found
-/bin/sh: 1: pulseaudio: not found
+sh: 1: pulseaudio: not found
+sh: 1: pulseaudio: not found
 Could not restart audio service
 === 3. MICROPHONE VOLUME/MUTE STATUS ===
-/bin/sh: 1: wpctl: not found
-/bin/sh: 1: pactl: not found
+sh: 1: wpctl: not found
+sh: 1: pactl: not found
 Could not read volume level
-[exit code: 0]
 Selected option: 2
 Starting speaker debug...
-
---- Speaker debug (Linux) ---
 === 1. SPEAKER SCAN ===
-/bin/sh: 1: aplay: not found
-/bin/sh: 1: pactl: not found
-/bin/sh: 1: wpctl: not found
+sh: 1: aplay: not found
+sh: 1: pactl: not found
+sh: 1: wpctl: not found
 No speaker found
 === 2. VOLUME / MUTE STATUS ===
-/bin/sh: 1: wpctl: not found
-/bin/sh: 1: pactl: not found
+sh: 1: wpctl: not found
+sh: 1: pactl: not found
 Could not read volume
 === 3. PLAYING TEST SOUND ===
-/bin/sh: 1: speaker-test: not found
-/bin/sh: 1: paplay: not found
+sh: 1: speaker-test: not found
+sh: 1: paplay: not found
 Could not play test sound
-[exit code: 0]
 Selected option: 3
 Starting camera debug...
-
---- Camera debug (Linux) ---
 === 1. CAMERA SCAN ===
-/bin/sh: 1: v4l2-ctl: not found
+sh: 1: v4l2-ctl: not found
 ls: cannot access '/dev/video*': No such file or directory
-/bin/sh: 1: lsusb: not found
+sh: 1: lsusb: not found
 No camera found
 === 2. DRIVER (uvcvideo) CHECK ===
-/bin/sh: 1: lsmod: not found
+sh: 1: lsmod: not found
 uvcvideo driver is not loaded
 === 3. CHECKING IF ANOTHER PROGRAM IS USING THE CAMERA ===
-/bin/sh: 1: fuser: not found
+sh: 1: fuser: not found
 No other program is using the camera
-[exit code: 0]
 Selected option: 4
 Starting Stereo Mix debug...
-
---- Stereo Mix debug (Linux) ---
-/bin/sh: 1: wpctl: not found
-/bin/sh: 1: pactl: not found
+sh: 1: wpctl: not found
+sh: 1: pactl: not found
 Automatic repair failed
-[exit code: 0]
+Selected option: 0
+Exiting...
+========================================
+IfOsE session
+Time: Sun Dec 27 03:07:36 PM UTC 2026
+OS: Linux
+========================================
+Selected option: 3
+Starting camera debug...
+=== 1. CAMERA SCAN ===
+sh: 1: v4l2-ctl: not found
+ls: cannot access '/dev/video*': No such file or directory
+sh: 1: lsusb: not found
+No camera found
+=== 2. DRIVER (uvcvideo) CHECK ===
+sh: 1: lsmod: not found
+uvcvideo driver is not loaded
+=== 3. CHECKING IF ANOTHER PROGRAM IS USING THE CAMERA ===
+sh: 1: fuser: not found
+No other program is using the camera
 Selected option: 0
 Exiting...

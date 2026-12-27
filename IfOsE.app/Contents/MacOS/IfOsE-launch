@@ -1,0 +1,23 @@
+#!/bin/bash
+# Foreground launcher so opening IfOsE.app shows a usable Terminal console.
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+BIN="$DIR/IfOsE"
+REPO="$(cd "$DIR/../../.." && pwd)"
+
+# If this launcher is invoked with a terminal or piped stdio, run the program directly.
+if [ -t 0 ] || [ -t 1 ]; then
+  exec "$BIN" "$@"
+fi
+
+# Finder / Launch Services: open Terminal and run the interactive console program.
+osascript - "$BIN" "$REPO" <<'EOF'
+on run argv
+  set binPath to item 1 of argv
+  set repoPath to item 2 of argv
+  tell application "Terminal"
+    activate
+    do script "cd " & quoted form of repoPath & " && " & quoted form of binPath
+  end tell
+end run
+EOF

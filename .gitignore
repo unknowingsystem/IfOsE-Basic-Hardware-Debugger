@@ -1,5 +1,0 @@
-ifose_log.IfOsELOG
-build/
-dist/
-*.spec
-__pycache__/
